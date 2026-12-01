@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Valxel job template: a scheduled job that runs once and exits, with a run lock, run history, catch-up after missed runs and a time limit."
 requires-python = ">=3.12"
 dependencies = [
-  "confluent-kafka>=2.16,<3",
+  "confluent-kafka>=2.16.2,<3",
   "httpx>=0.28,<1",
   "openfeature-sdk>=0.10,<1",
   "openfeature-provider-ofrep>=0.3,<1",
