@@ -62,7 +62,7 @@ listed in `.valxel/capabilities.yaml`.
 
 | Area | What the job does | Where |
 | --- | --- | --- |
-| Tracing | Each run is one OpenTelemetry trace: a `job.run` span with the job, window and outcome, and spans for the httpx, requests and Postgres calls the work makes, which carry the trace on to other services. Every log line has `trace.id`. Spans are flushed before the process exits. | `telemetry.py` |
+| Tracing | Each run is one OpenTelemetry trace: a `job.run` span with the job, window and outcome, and spans for the httpx, requests and Postgres calls the work makes, which carry the trace on to other services. A run started with `TRACEPARENT` set (a backfill or manual run from another traced process) links its span to that trace. Every log line has `trace.id`. Spans are flushed before the process exits. | `telemetry.py` |
 | Error reports | A failed run goes to Sentry or GlitchTip (`SENTRY_DSN`), tagged with the component and the trace id. Messages, variables and anything personal are scrubbed. | `errors.py` |
 | Logs and alerts | JSON lines. `valxel.job failed` and `valxel.job.missed` feed the platform's `job-failed` and `job-missed` alert rules. | `logs.py`, `main.py` |
 | Audit trail | `run.audit(action, resource=(type, ids))` publishes a `valxel.audit.v1` record to the product's audit topic, with the job as a `service` actor and ids only. For payments and PHI, a record that can't be published fails the run, and Kafka must use TLS. | `audit.py`, `context.py` |
@@ -108,6 +108,7 @@ and G4 checks it.
 | `JOB_COHORTS_SLOW_MS` | `5000` | An item slower than this counts as slow in its flag cohort |
 | `SENTRY_DSN`, `SENTRY_RELEASE` | none | Error reports (GlitchTip takes the same DSN) |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | none | Where traces go; unset, traces are made but not exported |
+| `TRACEPARENT` | none | The trace that started this run (W3C traceparent); the run's span links to it |
 
 Without `JOB_DATABASE_URL`, runs keep no history, so missed and overlapping runs can't be detected.
 That's fine for a local try, but not for an environment.

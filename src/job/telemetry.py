@@ -10,8 +10,10 @@ OpenTelemetry collector) needs nothing job-specific:
 A run is one trace: the `job.run` span (the job, its window, how it ended) with a span per call
 the work makes to another service (httpx and requests are instrumented, so the call carries the
 trace to the service it reaches) and per Postgres query. A job's process ends right after its run,
-so `shutdown` exports what's left before it exits. Without an endpoint, spans are still created
-(so log lines carry trace ids) but not exported.
+so `shutdown` exports what's left before it exits. When whatever started the run passes its own
+trace (OpenTelemetry's TRACEPARENT environment variable: the SDLC tool's backfill, a person's
+manual run), the run's span links to it: the run stays a trace of its own, and the two are joined.
+Without an endpoint, spans are still created (so log lines carry trace ids) but not exported.
 """
 
 from __future__ import annotations
@@ -58,6 +60,15 @@ def setup(service: str, *, exporter: Any = None) -> TracerProvider:
 
 def tracer() -> trace.Tracer:
     return trace.get_tracer("job")
+
+
+def started_by(env: Any = None) -> list[trace.Link]:
+    """A link to the trace that started this run, from TRACEPARENT; none without a valid one."""
+    from opentelemetry.propagate import extract
+
+    value = (env if env is not None else os.environ).get("TRACEPARENT", "")
+    ctx = trace.get_current_span(extract({"traceparent": value})).get_span_context() if value else None
+    return [trace.Link(ctx, {"job.link": "started_by"})] if ctx is not None and ctx.is_valid else []
 
 
 def trace_ids() -> tuple[str, str]:
