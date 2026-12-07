@@ -147,7 +147,7 @@ def execute(
         }
         # The run is one trace: its log lines carry the trace id, and calls it makes carry the trace.
         with telemetry.tracer().start_as_current_span(
-            "job.run", attributes={f"job.{k}": v for k, v in fields.items()}
+            "job.run", attributes={f"job.{k}": v for k, v in fields.items()}, links=telemetry.started_by()
         ) as span:
             try:
                 items = work.run(run)
