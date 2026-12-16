@@ -62,13 +62,13 @@ listed in `.valxel/capabilities.yaml`.
 
 | Area | What the job does | Where |
 | --- | --- | --- |
-| Tracing | Each run is one OpenTelemetry trace: a `job.run` span with the job, window and outcome, and spans for the httpx, requests and Postgres calls the work makes, which carry the trace on to other services. A run started with `TRACEPARENT` set (a backfill or manual run from another traced process) links its span to that trace. Every log line has `trace.id`. Spans are flushed before the process exits. | `telemetry.py` |
+| Tracing | Each run is one OpenTelemetry trace: a `job.run` span with the job, window and outcome, and spans for the httpx, requests and Postgres calls the work makes, which carry the trace on to other services. A run started with `TRACEPARENT` set (a backfill or manual run from another traced process) links its span to that trace. Every log line has `trace.id`. Spans are flushed before the process exits. | `valxel.telemetry` |
 | Error reports | A failed run goes to Sentry or GlitchTip (`SENTRY_DSN`), tagged with the component and the trace id. Messages, variables and anything personal are scrubbed. | `errors.py` |
 | Logs and alerts | JSON lines. `valxel.job failed` and `valxel.job.missed` feed the platform's `job-failed` and `job-missed` alert rules. | `logs.py`, `main.py` |
-| Audit trail | `run.audit(action, resource=(type, ids))` publishes a `valxel.audit.v1` record to the product's audit topic, with the job as a `service` actor and ids only. For payments and PHI, a record that can't be published fails the run, and Kafka must use TLS. | `audit.py`, `context.py` |
-| Product events | `events.record("<event>")` for what a feature's goal counts. At the end of the run, one `valxel.events {...}` line, which the tool counts in staging and in production. | `events.py` |
+| Audit trail | `run.audit(action, resource=(type, ids))` publishes a `valxel.audit.v1` record to the product's audit topic, with the job as a `service` actor and ids only. For payments and PHI, a record that can't be published fails the run, and Kafka must use TLS. | `valxel.audit`, `context.py` |
+| Product events | `events.record("<event>")` for what a feature's goal counts. At the end of the run, one `valxel.events {...}` line, which the tool counts in staging and in production. | `valxel.events` |
 | Feature flags | `flags.enabled(key, user=...)` reads the feature's flag from the product's Flipt (OFREP). It is off unless set, and a slow Flipt costs an item at most 250 ms. | `flags.py` |
-| Flag cohorts | `with run.item():` around each unit of work. The flags it read and the events it recorded are counted on their side, and one `valxel.flag_cohorts` line per flag lets the tool stop a release whose items fail more with the feature on. | `cohorts.py` |
+| Flag cohorts | `with run.item():` around each unit of work. The flags it read and the events it recorded are counted on their side, and one `valxel.flag_cohorts` line per flag lets the tool stop a release whose items fail more with the feature on. | `valxel.cohorts` |
 | Security | Semgrep, gitleaks and SonarQube on every PR (`security.yml`), dependency review, the image's SBOM and Grype scan, Dependabot with a week's cooldown, base images pinned to digests (`supply-chain-pins.yml`), and a non-root image run read-only with no capabilities. | `.github/` |
 
 ## job.yaml

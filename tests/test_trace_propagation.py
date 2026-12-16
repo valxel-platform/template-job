@@ -14,10 +14,10 @@ from typing import Any
 import httpx
 import pytest
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from valxel import events, telemetry
+from valxel.audit import Auditor, MemorySink
 
-from job import events, telemetry
 from job import main as m
-from job.audit import Auditor, MemorySink
 from job.config import parse
 from job.runs import MemoryRunLog
 from job.settings import Settings

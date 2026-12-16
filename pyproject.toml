@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Valxel job template: a scheduled job that runs once and exits, with a run lock, run history, catch-up after missed runs and a time limit."
 requires-python = ">=3.12"
 dependencies = [
+  "valxel[kafka,metrics,fastapi] @ git+https://github.com/valxel-platform/valxel-py@v0.1.0",
   "confluent-kafka>=2.16,<3",
   "httpx>=0.28,<1",
   "openfeature-sdk>=0.10,<1",
@@ -36,6 +37,9 @@ dev = [
 [build-system]
 requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true  # the platform library, pinned by tag (one version per product)
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/job"]
