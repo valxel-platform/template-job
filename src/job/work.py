@@ -17,16 +17,16 @@ What comes with every run, for the work to use:
 
 - `with run.item():` around each unit of work. The feature flags read and product events
   recorded inside count for it, so a gradual release compares items with the feature on and off
-  (cohorts.py); an item that raises counts as failed.
+  (valxel.cohorts); an item that raises counts as failed.
 - `flags.enabled(key, user=<what the release splits on>)`: the feature's new behavior goes behind
   its flag, off by default (flags.py).
-- `events.record("<event>")`: the events the feature's goal counts, where they happen (events.py).
+- `events.record("<event>")`: the events the feature's goal counts, where they happen (valxel.events).
 - `run.audit("<record>.<action>", resource=(type, ids))`: an audit record for what the work did to
-  records, with this job as the actor; ids only, never values (audit.py). For payments and PHI a
+  records, with this job as the actor; ids only, never values (valxel.audit). For payments and PHI a
   record that can't be published raises: the item isn't done.
 - `run.call("<component>", "POST", "/v1/...", json=..., idempotency_key=<item id>)`: another
   component's API, as this job's own identity (services.py). Only components in JOB_SERVICES; never
-  their databases; on a dry run only GET goes out. Calls carry the run's trace (telemetry.py).
+  their databases; on a dry run only GET goes out. Calls carry the run's trace (valxel.telemetry).
 
 The example keeps the job's own run history to `JOB_KEEP_RUNS_DAYS` days: real work, and nothing
 outside this component.
