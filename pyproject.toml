@@ -5,7 +5,7 @@ description = "Valxel job template: a scheduled job that runs once and exits, wi
 requires-python = ">=3.12"
 dependencies = [
   "valxel[kafka,metrics,fastapi] @ git+https://github.com/valxel-platform/valxel-py@v0.1.0",
-  "confluent-kafka>=2.16,<3",
+  "confluent-kafka>=2.16.2,<3",
   "httpx>=0.28,<1",
   "openfeature-sdk>=0.10,<1",
   "openfeature-provider-ofrep>=0.3,<1",
