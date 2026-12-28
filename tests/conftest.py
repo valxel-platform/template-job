@@ -12,5 +12,6 @@ def db():
     import psycopg
 
     with psycopg.connect(DB, autocommit=True) as conn:
+        conn.execute("drop table if exists run_finished_outbox")
         conn.execute("drop table if exists job_runs")
     return DB
