@@ -59,4 +59,5 @@ def run(run: Run) -> int:
         if flags.enabled(example_flag(run.settings.product), user=run.job):
             run.log.info("removed %d run records; the oldest kept starts after %s", removed, before.isoformat())
     run.audit("job_runs.purge", resource=("job_runs", []), details={"removed": removed, "before": before.isoformat()})
+    run.watermark = run.window_end
     return removed
